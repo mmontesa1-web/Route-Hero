@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route Hero - Juego de Educación Vial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        header {
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            color: #f1c40f;
+            text-shadow: 3px 3px 0 #e74c3c, 5px 5px 0 rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ecf0f1;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            margin: 0 auto 20px;
+            border: 6px solid #34495e;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        canvas {
+            display: block;
+            background: #27ae60;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(44, 62, 80, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .score {
+            color: #f1c40f;
+        }
+        
+        .lives {
+            color: #e74c3c;
+        }
+        
+        .time {
+            color: #3498db;
+        }
+        
+        .instructions {
+            background: rgba(44, 62, 80, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .instructions h2 {
+            color: #f1c40f;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .instructions li:before {
+            content: "•";
+            color: #f1c40f;
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: -5px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: #f1c40f;
+            color: #2c3e50;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 #d35400;
+        }
+        
+        button:hover {
+            background: #f39c12;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #d35400;
+        }
+        
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #d35400;
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            display: none;
+        }
+        
+        .game-over h2 {
+            font-size: 3rem;
+            color: #e74c3c;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .game-over p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+        
+        .traffic-light-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+        
+        .light-example {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .light {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #000;
+        }
+        
+        .red-light {
+            background: #e74c3c;
+        }
+        
+        .yellow-light {
+            background: #f1c40f;
+        }
+        
+        .green-light {
+            background: #2ecc71;
+        }
+        
+        footer {
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .key-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .key {
+            background: #34495e;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            border: 2px solid #f1c40f;
+        }
+        
+        .speed-indicator {
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .speed-value {
+            color: #f1c40f;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ROUTE HERO</h1>
+            <p class="subtitle">Juego de Educación Vial - Respeta las normas de tránsito</p>
+        </header>
+        
+        <div class="stats">
+            <div class="stat">
+                <div>Puntuación</div>
+                <div class="stat-value score" id="score">0</div>
+            </div>
+            <div class="stat">
+                <div>Vidas</div>
+                <div class="stat-value lives" id="lives">3</div>
+            </div>
+            <div class="stat">
+                <div>Distancia</div>
+                <div class="stat-value time" id="distance">0</div>
+            </div>
+        </div>
+        
+        <div class="game-container">
+            <canvas id="gameCanvas" width="800" height="500"></canvas>
+            
+            <div class="game-over" id="gameOver">
+                <h2>¡Juego Terminado!</h2>
+                <p>Tu puntuación: <span id="finalScore">0</span></p>
+                <button id="restartButton">Jugar de Nuevo</button>
+            </div>
+        </div>
+        
+        <div class="speed-indicator">
+            Velocidad: <span class="speed-value" id="speed">0</span> km/h
+        </div>
+        
+        <div class="instructions">
+            <h2>Instrucciones</h2>
+            <ul>
+                <li>El auto avanza automáticamente hacia adelante</li>
+                <li>Usa las flechas <strong>IZQUIERDA</strong> y <strong>DERECHA</strong> para cambiar de carril</li>
+                <li>Usa la tecla <strong>ESPACIO</strong> para frenar/detener el auto</li>
+                <li><strong style="color:#e74c3c">ROJO</strong> = Detener completamente</li>
+                <li><strong style="color:#f1c40f">AMARILLO</strong> = Prepararse para detenerse</li>
+                <li><strong style="color:#2ecc71">VERDE</strong> = Avanzar con precaución</li>
+                <li>Detente cuando los peatones estén cruzando en los pasos peatonales</li>
+                <li>¡Esquiva obstáculos y peatones que aparecen aleatoriamente!</li>
+                <li>¡Cada infracción te costará una vida!</li>
+            </ul>
+            
+            <div class="traffic-light-info">
+                <div class="light-example">
+                    <div class="light red-light"></div>
+                    <span>Detenerse</span>
+                </div>
+                <div class="light-example">
+                    <div class="light yellow-light"></div>
+                    <span>Precaución</span>
+                </div>
+                <div class="light-example">
+                    <div class="light green-light"></div>
+                    <span>Avanzar</span>
+                </div>
+            </div>
+            
+            <div class="key-info">
+                <div class="key">← IZQUIERDA</div>
+                <div class="key">→ DERECHA</div>
+                <div class="key">ESPACIO FRENAR</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="startButton">Comenzar Juego</button>
+            <button id="pauseButton">Pausar</button>
+        </div>
+        
+        <footer>
+            Route Hero - Juego de Educación Vial | Respeta las normas de tránsito
+        </footer>
+    </div>
+
+    <script>
+        // Configuración del juego
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const livesElement = document.getElementById('lives');
+        const distanceElement = document.getElementById('distance');
+        const speedElement = document.getElementById('speed');
+        const gameOverElement = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+        const startButton = document.getElementById('startButton');
+        const pauseButton = document.getElementById('pauseButton');
+        const restartButton = document.getElementById('restartButton');
+        
+        // Variables del juego
+        let score = 0;
+        let lives = 3;
+        let gameActive = false;
+        let gamePaused = false;
+        let lastTime = 0;
+        let isBraking = false;
+        let roadOffset = 0;
+        let totalDistance = 0;
+        let nextTrafficLightDistance = 400;
+        let trafficLightCounter = 0;
+        let obstacleTimer = 0;
+        let randomPedestrianTimer = 0;
+        
+        // Duración de los estados del semáforo (en segundos)
+        const LIGHT_DURATION = {
+            red: 10,
+            yellow: 3,
+            green: 10
+        };
+        
+        // Posición del auto del jugador
+        let playerCar = {
+            x: 350,
+            y: 400,
+            width: 50,
+            height: 80,
+            lane: 1, // 0: izquierda, 1: derecha
+            speed: 0,
+            maxSpeed: 5,
+            acceleration: 0.02,
+            deceleration: 0.05,
+            braking: false
+        };
+        
+        // Carriles
+        const lanes = [250, 350];
+        
+        // Elementos del juego
+        let trafficLights = [];
+        let pedestrians = [];
+        let explosions = [];
+        let crosswalks = [];
+        let obstacles = [];
+        let randomPedestrians = [];
+        
+        // Inicializar juego
+        function initGame() {
+            trafficLights = [];
+            pedestrians = [];
+            explosions = [];
+            crosswalks = [];
+            obstacles = [];
+            randomPedestrians = [];
+            totalDistance = 0;
+            nextTrafficLightDistance = 400;
+            trafficLightCounter = 0;
+            obstacleTimer = 0;
+            randomPedestrianTimer = 0;
+            
+            // Crear primer semáforo
+            createTrafficLight(200);
+        }
+        
+        // Crear nuevo semáforo
+        function createTrafficLight(yPosition) {
+            trafficLightCounter++;
+            
+            // Determinar si este semáforo tendrá peatones (cada 2 semáforos)
+            const hasPedestrians = trafficLightCounter % 2 === 0;
+            
+            const state = Math.random() > 0.5 ? 'red' : 'green';
+            trafficLights.push({
+                x: 400,
+                y: yPosition,
+                state: state,
+                timer: LIGHT_DURATION[state],
+                width: 30,
+                height: 80,
+                hasPedestrians: hasPedestrians,
+                pedestriansSpawned: false
+            });
+            
+            // Crear paso peatonal para este semáforo
+            crosswalks.push({
+                x: 200,
+                y: yPosition - 50,
+                width: 400,
+                height: 100
+            });
+        }
+        
+        // Crear peatones para un semáforo (solo si corresponde)
+        function createPedestriansForLight(light) {
+            if (light.state === 'red' && light.hasPedestrians && !light.pedestriansSpawned) {
+                // Crear 2 peatones del mismo tamaño que el auto
+                pedestrians.push({
+                    x: 180, // Comienza en el borde izquierdo de la carretera
+                    y: light.y - 40,
+                    width: 50, // Mismo ancho que el auto
+                    height: 80, // Misma altura que el auto
+                    direction: 'right',
+                    speed: 3,
+                    crossing: true,
+                    targetX: 550, // Termina en el lado derecho
+                    lightId: trafficLights.indexOf(light),
+                    animationFrame: 0,
+                    type: 'crossing'
+                });
+                
+                pedestrians.push({
+                    x: 570, // Comienza en el borde derecho de la carretera
+                    y: light.y - 40,
+                    width: 50, // Mismo ancho que el auto
+                    height: 80, // Misma altura que el auto
+                    direction: 'left',
+                    speed: 3,
+                    crossing: true,
+                    targetX: 200, // Termina en el lado izquierdo
+                    lightId: trafficLights.indexOf(light),
+                    animationFrame: 0,
+                    type: 'crossing'
+                });
+                
+                light.pedestriansSpawned = true;
+            }
+        }
+        
+        // Crear obstáculos aleatorios
+        function createObstacle() {
+            const obstacleTypes = ['cone', 'barrel', 'box'];
+            const type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+            const lane = Math.floor(Math.random() * 2); // 0: izquierda, 1: derecha
+            
+            obstacles.push({
+                x: lanes[lane],
+                y: -100,
+                width: 40,
+                height: 40,
+                type: type,
+                speed: playerCar.speed * 2
+            });
+        }
+        
+        // Crear peatones aleatorios que cruzan en medio de la carretera
+        function createRandomPedestrian() {
+            const startSide = Math.random() > 0.5 ? 'left' : 'right';
+            const crossingPoint = 200 + Math.random() * 200; // Punto aleatorio en la carretera
+            
+            randomPedestrians.push({
+                x: startSide === 'left' ? 180 : 570,
+                y: -100,
+                width: 40,
+                height: 60,
+                direction: startSide === 'left' ? 'right' : 'left',
+                speed: 2,
+                crossing: true,
+                targetX: startSide === 'left' ? 570 : 180,
+                animationFrame: 0,
+                type: 'random'
+            });
+        }
+        
+        // Dibujar el auto del jugador con estilo pixelado mejorado
+        function drawPlayerCar() {
+            const car = playerCar;
+            
+            // Cuerpo principal del auto
+            ctx.fillStyle = '#3498db';
+            ctx.fillRect(car.x, car.y, car.width, car.height);
+            
+            // Detalles del auto (estilo pixelado)
+            ctx.fillStyle = '#2980b9';
+            ctx.fillRect(car.x + 5, car.y + 5, car.width - 10, 15); // Parabrisas frontal
+            ctx.fillRect(car.x + 5, car.y + car.height - 20, car.width - 10, 15); // Parabrisas trasero
+            
+            // Ventanas
+            ctx.fillStyle = '#aed6f1';
+            ctx.fillRect(car.x + 10, car.y + 25, car.width - 20, 30);
+            
+            // Faros
+            ctx.fillStyle = '#f1c40f';
+            ctx.fillRect(car.x + 5, car.y + 10, 8, 5); // Faro izquierdo
+            ctx.fillRect(car.x + car.width - 13, car.y + 10, 8, 5); // Faro derecho
+            
+            // Luces traseras - se encienden cuando frena
+            if (playerCar.braking) {
+                ctx.fillStyle = '#e74c3c';
+            } else {
+                ctx.fillStyle = '#c0392b';
+            }
+            ctx.fillRect(car.x + 5, car.y + car.height - 15, 8, 5); // Luz izquierda
+            ctx.fillRect(car.x + car.width - 13, car.y + car.height - 15, 8, 5); // Luz derecha
+            
+            // Ruedas
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(car.x - 3, car.y + 10, 6, 15); // Rueda delantera izquierda
+            ctx.fillRect(car.x + car.width - 3, car.y + 10, 6, 15); // Rueda delantera derecha
+            ctx.fillRect(car.x - 3, car.y + car.height - 25, 6, 15); // Rueda trasera izquierda
+            ctx.fillRect(car.x + car.width - 3, car.y + car.height - 25, 6, 15); // Rueda trasera derecha
+            
+            // Indicador de frenado
+            if (playerCar.braking) {
+                ctx.fillStyle = 'rgba(231, 76, 60, 0.5)';
+                ctx.fillRect(car.x - 10, car.y + car.height, car.width + 20, 10);
+            }
+        }
+        
+        // Dibujar peatones del mismo tamaño que el auto
+        function drawPedestrians() {
+            pedestrians.forEach(pedestrian => {
+                drawSinglePedestrian(pedestrian);
+            });
+            
+            randomPedestrians.forEach(pedestrian => {
+                drawSinglePedestrian(pedestrian);
+            });
+        }
+        
+        // Dibujar un solo peatón
+        function drawSinglePedestrian(pedestrian) {
+            // Solo dibujar peatones que estén en pantalla
+            if (pedestrian.y > -50 && pedestrian.y < canvas.height + 50) {
+                // Actualizar frame de animación
+                pedestrian.animationFrame = (pedestrian.animationFrame + 1) % 20;
+                
+                // Cuerpo del peatón
+                ctx.fillStyle = pedestrian.type === 'crossing' ? '#e74c3c' : '#9b59b6';
+                ctx.fillRect(pedestrian.x, pedestrian.y, pedestrian.width, pedestrian.height);
+                
+                // Cabeza
+                ctx.fillStyle = '#ffcc99';
+                ctx.fillRect(pedestrian.x + 15, pedestrian.y + 10, 20, 20);
+                
+                // Brazos en movimiento (animación alternante)
+                ctx.fillStyle = '#ffcc99';
+                const armSwing = Math.sin(pedestrian.animationFrame * 0.3) * 5;
+                
+                if (pedestrian.direction === 'right') {
+                    // Brazo derecho moviéndose hacia adelante
+                    ctx.fillRect(pedestrian.x + pedestrian.width, pedestrian.y + 25 + armSwing, 15, 8);
+                    // Brazo izquierdo moviéndose hacia atrás
+                    ctx.fillRect(pedestrian.x - 5, pedestrian.y + 25 - armSwing, 8, 8);
+                } else {
+                    // Brazo izquierdo moviéndose hacia adelante
+                    ctx.fillRect(pedestrian.x - 15, pedestrian.y + 25 + armSwing, 15, 8);
+                    // Brazo derecho moviéndose hacia atrás
+                    ctx.fillRect(pedestrian.x + pedestrian.width - 3, pedestrian.y + 25 - armSwing, 8, 8);
+                }
+                
+                // Piernas en movimiento (animación alternante)
+                ctx.fillStyle = '#2c3e50';
+                const legSwing = Math.sin(pedestrian.animationFrame * 0.3) * 8;
+                
+                if (pedestrian.direction === 'right') {
+                    // Pierna derecha adelante
+                    ctx.fillRect(pedestrian.x + 30, pedestrian.y + pedestrian.height, 8, 15 + legSwing);
+                    // Pierna izquierda atrás
+                    ctx.fillRect(pedestrian.x + 12, pedestrian.y + pedestrian.height - 5, 8, 15 - legSwing);
+                } else {
+                    // Pierna izquierda adelante
+                    ctx.fillRect(pedestrian.x + 12, pedestrian.y + pedestrian.height, 8, 15 + legSwing);
+                    // Pierna derecha atrás
+                    ctx.fillRect(pedestrian.x + 30, pedestrian.y + pedestrian.height - 5, 8, 15 - legSwing);
+                }
+                
+                // Indicador de tipo
+                ctx.fillStyle = 'white';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                if (pedestrian.type === 'random') {
+                    ctx.fillText('🚶', pedestrian.x + pedestrian.width/2, pedestrian.y - 5);
+                }
+            }
+        }
+        
+        // Dibujar obstáculos
+        function drawObstacles() {
+            obstacles.forEach(obstacle => {
+                if (obstacle.y > -50 && obstacle.y < canvas.height + 50) {
+                    switch(obstacle.type) {
+                        case 'cone':
+                            ctx.fillStyle = '#f1c40f';
+                            ctx.beginPath();
+                            ctx.moveTo(obstacle.x + obstacle.width/2, obstacle.y);
+                            ctx.lineTo(obstacle.x + obstacle.width, obstacle.y + obstacle.height);
+                            ctx.lineTo(obstacle.x, obstacle.y + obstacle.height);
+                            ctx.closePath();
+                            ctx.fill();
+                            break;
+                            
+                        case 'barrel':
+                            ctx.fillStyle = '#e74c3c';
+                            ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                            ctx.fillStyle = '#c0392b';
+                            ctx.fillRect(obstacle.x + 5, obstacle.y + 5, obstacle.width - 10, 10);
+                            ctx.fillRect(obstacle.x + 5, obstacle.y + obstacle.height - 15, obstacle.width - 10, 10);
+                            break;
+                            
+                        case 'box':
+                            ctx.fillStyle = '#8e44ad';
+                            ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                            ctx.fillStyle = '#9b59b6';
+                            ctx.fillRect(obstacle.x + 5, obstacle.y + 5, obstacle.width - 10, obstacle.height - 10);
+                            break;
+                    }
+                }
+            });
+        }
+        
+        // Dibujar semáforos
+        function drawTrafficLights() {
+            trafficLights.forEach(light => {
+                // Solo dibujar semáforos que estén en pantalla
+                if (light.y > -100 && light.y < canvas.height + 100) {
+                    // Poste del semáforo
+                    ctx.fillStyle = '#7f8c8d';
+                    ctx.fillRect(light.x - 5, light.y - 60, 10, 60);
+                    
+                    // Caja del semáforo
+                    ctx.fillStyle = '#2c3e50';
+                    ctx.fillRect(light.x - 20, light.y - 100, 40, 40);
+                    
+                    // Luces del semáforo
+                    const lightRadius = 8;
+                    
+                    // Luz roja
+                    ctx.fillStyle = light.state === 'red' ? '#e74c3c' : '#34495e';
+                    ctx.beginPath();
+                    ctx.arc(light.x, light.y - 90, lightRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Luz amarilla
+                    ctx.fillStyle = light.state === 'yellow' ? '#f1c40f' : '#34495e';
+                    ctx.beginPath();
+                    ctx.arc(light.x, light.y - 75, lightRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Luz verde
+                    ctx.fillStyle = light.state === 'green' ? '#2ecc71' : '#34495e';
+                    ctx.beginPath();
+                    ctx.arc(light.x, light.y - 60, lightRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Indicador de peatones (solo si este semáforo los tiene)
+                    if (light.hasPedestrians) {
+                        ctx.fillStyle = 'white';
+                        ctx.font = '14px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🚶‍♂️', light.x, light.y - 40);
+                    }
+                    
+                    // Tiempo restante
+                    ctx.fillStyle = 'white';
+                    ctx.font = '12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(Math.ceil(light.timer) + 's', light.x, light.y - 25);
+                }
+            });
+        }
+        
+        // Dibujar pasos peatonales
+        function drawCrosswalks() {
+            crosswalks.forEach(crosswalk => {
+                if (crosswalk.y > -100 && crosswalk.y < canvas.height + 100) {
+                    ctx.fillStyle = '#ecf0f1';
+                    // Líneas peatonales
+                    for (let x = crosswalk.x + 10; x < crosswalk.x + crosswalk.width; x += 20) {
+                        ctx.fillRect(x, crosswalk.y, 10, 5);
+                        ctx.fillRect(x, crosswalk.y + crosswalk.height - 5, 10, 5);
+                    }
+                }
+            });
+        }
+        
+        // Dibujar explosión
+        function drawExplosions() {
+            explosions.forEach(explosion => {
+                ctx.fillStyle = explosion.color;
+                ctx.beginPath();
+                ctx.arc(explosion.x, explosion.y, explosion.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Partículas de la explosión
+                for (let i = 0; i < 5; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = Math.random() * explosion.radius;
+                    const px = explosion.x + Math.cos(angle) * dist;
+                    const py = explosion.y + Math.sin(angle) * dist;
+                    
+                    ctx.fillStyle = `rgba(255, ${Math.floor(100 + Math.random() * 155)}, 0, ${explosion.alpha})`;
+                    ctx.fillRect(px, py, 4, 4);
+                }
+            });
+        }
+        
+        // Actualizar semáforos
+        function updateTrafficLights(deltaTime) {
+            for (let i = trafficLights.length - 1; i >= 0; i--) {
+                const light = trafficLights[i];
+                
+                // Mover el semáforo con la carretera (posición relativa)
+                light.y += playerCar.speed * 2;
+                
+                // Eliminar semáforos que hayan salido de pantalla
+                if (light.y > canvas.height + 200) {
+                    trafficLights.splice(i, 1);
+                    continue;
+                }
+                
+                light.timer -= deltaTime;
+                
+                if (light.timer <= 0) {
+                    // Cambiar estado del semáforo
+                    if (light.state === 'red') {
+                        light.state = 'green';
+                        light.timer = LIGHT_DURATION.green;
+                        light.pedestriansSpawned = false;
+                    } else if (light.state === 'green') {
+                        light.state = 'yellow';
+                        light.timer = LIGHT_DURATION.yellow;
+                    } else if (light.state === 'yellow') {
+                        light.state = 'red';
+                        light.timer = LIGHT_DURATION.red;
+                        // Crear peatones cuando el semáforo se pone rojo (solo si corresponde)
+                        createPedestriansForLight(light);
+                    }
+                }
+            }
+            
+            // Crear nuevos semáforos conforme avanza
+            if (totalDistance >= nextTrafficLightDistance) {
+                createTrafficLight(-100);
+                nextTrafficLightDistance += 400 + Math.random() * 200;
+            }
+        }
+        
+        // Actualizar pasos peatonales
+        function updateCrosswalks(deltaTime) {
+            for (let i = crosswalks.length - 1; i >= 0; i--) {
+                const crosswalk = crosswalks[i];
+                crosswalk.y += playerCar.speed * 2;
+                
+                // Eliminar pasos peatonales que hayan salido de pantalla
+                if (crosswalk.y > canvas.height + 200) {
+                    crosswalks.splice(i, 1);
+                }
+            }
+        }
+        
+        // Actualizar peatones
+        function updatePedestrians(deltaTime) {
+            // Actualizar peatones de semáforo
+            for (let i = pedestrians.length - 1; i >= 0; i--) {
+                const pedestrian = pedestrians[i];
+                
+                // Mover peatón con la carretera
+                pedestrian.y += playerCar.speed * 2;
+                
+                // Mover peatón horizontalmente si está cruzando
+                if (pedestrian.crossing) {
+                    if (pedestrian.direction === 'right') {
+                        pedestrian.x += pedestrian.speed;
+                        // Verificar si llegó al borde derecho
+                        if (pedestrian.x >= pedestrian.targetX) {
+                            pedestrians.splice(i, 1);
+                            continue;
+                        }
+                    } else {
+                        pedestrian.x -= pedestrian.speed;
+                        // Verificar si llegó al borde izquierdo
+                        if (pedestrian.x <= pedestrian.targetX) {
+                            pedestrians.splice(i, 1);
+                            continue;
+                        }
+                    }
+                }
+                
+                // Eliminar peatones que hayan salido de pantalla
+                if (pedestrian.y > canvas.height + 100) {
+                    pedestrians.splice(i, 1);
+                }
+            }
+            
+            // Actualizar peatones aleatorios
+            for (let i = randomPedestrians.length - 1; i >= 0; i--) {
+                const pedestrian = randomPedestrians[i];
+                
+                // Mover peatón con la carretera
+                pedestrian.y += playerCar.speed * 2;
+                
+                // Mover peatón horizontalmente si está cruzando
+                if (pedestrian.crossing) {
+                    if (pedestrian.direction === 'right') {
+                        pedestrian.x += pedestrian.speed;
+                        // Verificar si llegó al borde derecho
+                        if (pedestrian.x >= pedestrian.targetX) {
+                            randomPedestrians.splice(i, 1);
+                            continue;
+                        }
+                    } else {
+                        pedestrian.x -= pedestrian.speed;
+                        // Verificar si llegó al borde izquierdo
+                        if (pedestrian.x <= pedestrian.targetX) {
+                            randomPedestrians.splice(i, 1);
+                            continue;
+                        }
+                    }
+                }
+                
+                // Eliminar peatones que hayan salido de pantalla
+                if (pedestrian.y > canvas.height + 100) {
+                    randomPedestrians.splice(i, 1);
+                }
+            }
+        }
+        
+        // Actualizar obstáculos
+        function updateObstacles(deltaTime) {
+            obstacleTimer += deltaTime;
+            
+            // Crear obstáculos cada 5-8 segundos
+            if (obstacleTimer >= 5 + Math.random() * 3) {
+                createObstacle();
+                obstacleTimer = 0;
+            }
+            
+            // Actualizar obstáculos existentes
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obstacle = obstacles[i];
+                obstacle.y += playerCar.speed * 2;
+                
+                // Eliminar obstáculos que hayan salido de pantalla
+                if (obstacle.y > canvas.height + 100) {
+                    obstacles.splice(i, 1);
+                }
+            }
+        }
+        
+        // Actualizar peatones aleatorios
+        function updateRandomPedestrians(deltaTime) {
+            randomPedestrianTimer += deltaTime;
+            
+            // Crear peatones aleatorios cada 8-12 segundos
+            if (randomPedestrianTimer >= 8 + Math.random() * 4) {
+                createRandomPedestrian();
+                randomPedestrianTimer = 0;
+            }
+        }
+        
+        // Actualizar explosiones
+        function updateExplosions(deltaTime) {
+            for (let i = explosions.length - 1; i >= 0; i--) {
+                explosions[i].radius += 0.5;
+                explosions[i].alpha -= 0.02;
+                
+                if (explosions[i].alpha <= 0) {
+                    explosions.splice(i, 1);
+                }
+            }
+        }
+        
+        // Mover el auto del jugador y la pista
+        function updatePlayerCar(deltaTime) {
+            // El auto avanza automáticamente, a menos que esté frenando
+            if (!playerCar.braking) {
+                // Aumentar velocidad gradualmente hasta la máxima
+                if (playerCar.speed < playerCar.maxSpeed) {
+                    playerCar.speed += playerCar.acceleration;
+                }
+            } else {
+                // Reducir velocidad cuando está frenando
+                if (playerCar.speed > 0) {
+                    playerCar.speed -= playerCar.deceleration;
+                    if (playerCar.speed < 0) playerCar.speed = 0;
+                }
+            }
+            
+            // Actualizar el desplazamiento de la carretera basado en la velocidad
+            roadOffset += playerCar.speed * 2;
+            if (roadOffset >= 40) {
+                roadOffset = 0;
+            }
+            
+            // Actualizar distancia total
+            totalDistance += playerCar.speed;
+            distanceElement.textContent = Math.floor(totalDistance / 10);
+            
+            // Cambiar de carril suavemente
+            const targetX = lanes[playerCar.lane];
+            if (Math.abs(playerCar.x - targetX) > 1) {
+                playerCar.x += (targetX - playerCar.x) * 0.1;
+            }
+            
+            // Actualizar indicador de velocidad
+            speedElement.textContent = Math.floor(playerCar.speed * 30);
+        }
+        
+        // Verificar colisiones
+        function checkCollisions() {
+            const car = playerCar;
+            
+            // Verificar colisión con cada semáforo
+            trafficLights.forEach(light => {
+                // Verificar si el auto está en la intersección del semáforo
+                const inIntersection = car.y > light.y - 80 && car.y < light.y + 20;
+                
+                if (inIntersection) {
+                    if (light.state === 'red' && car.speed > 0.5) {
+                        // El auto debe detenerse en semáforo en rojo
+                        createExplosion(car.x + car.width/2, car.y + car.height/2);
+                        loseLife();
+                        return;
+                    } else if (light.state === 'yellow' && car.speed > playerCar.maxSpeed * 0.7) {
+                        // El auto no debe cruzar a alta velocidad en amarillo
+                        createExplosion(car.x + car.width/2, car.y + car.height/2);
+                        loseLife();
+                        return;
+                    }
+                }
+            });
+            
+            // Verificar colisión con peatones
+            for (let i = 0; i < pedestrians.length; i++) {
+                const pedestrian = pedestrians[i];
+                
+                // Verificar colisión entre el auto y el peatón
+                if (
+                    car.x < pedestrian.x + pedestrian.width &&
+                    car.x + car.width > pedestrian.x &&
+                    car.y < pedestrian.y + pedestrian.height &&
+                    car.y + car.height > pedestrian.y &&
+                    car.speed > 0.5
+                ) {
+                    // El auto debe detenerse si hay peatones cruzando
+                    createExplosion(car.x + car.width/2, car.y + car.height/2);
+                    loseLife();
+                    return;
+                }
+            }
+            
+            // Verificar colisión con peatones aleatorios
+            for (let i = 0; i < randomPedestrians.length; i++) {
+                const pedestrian = randomPedestrians[i];
+                
+                // Verificar colisión entre el auto y el peatón
+                if (
+                    car.x < pedestrian.x + pedestrian.width &&
+                    car.x + car.width > pedestrian.x &&
+                    car.y < pedestrian.y + pedestrian.height &&
+                    car.y + car.height > pedestrian.y &&
+                    car.speed > 0.5
+                ) {
+                    // El auto debe detenerse si hay peatones cruzando
+                    createExplosion(car.x + car.width/2, car.y + car.height/2);
+                    loseLife();
+                    return;
+                }
+            }
+            
+            // Verificar colisión con obstáculos
+            for (let i = 0; i < obstacles.length; i++) {
+                const obstacle = obstacles[i];
+                
+                // Verificar colisión entre el auto y el obstáculo
+                if (
+                    car.x < obstacle.x + obstacle.width &&
+                    car.x + car.width > obstacle.x &&
+                    car.y < obstacle.y + obstacle.height &&
+                    car.y + car.height > obstacle.y
+                ) {
+                    // El auto choca con un obstáculo
+                    createExplosion(car.x + car.width/2, car.y + car.height/2);
+                    loseLife();
+                    return;
+                }
+            }
+        }
+        
+        // Crear explosión
+        function createExplosion(x, y) {
+            for (let i = 0; i < 15; i++) {
+                explosions.push({
+                    x: x + Math.random() * 30 - 15,
+                    y: y + Math.random() * 30 - 15,
+                    radius: Math.random() * 8 + 3,
+                    color: `rgba(255, ${Math.floor(Math.random() * 100)}, 0, 1)`,
+                    alpha: 1
+                });
+            }
+        }
+        
+        // Perder una vida
+        function loseLife() {
+            lives--;
+            livesElement.textContent = lives;
+            playerCar.speed = 0;
+            playerCar.braking = false;
+            
+            if (lives <= 0) {
+                gameOver();
+            }
+        }
+        
+        // Fin del juego
+        function gameOver() {
+            gameActive = false;
+            finalScoreElement.textContent = score;
+            gameOverElement.style.display = 'flex';
+        }
+        
+        // Reiniciar juego
+        function restartGame() {
+            score = 0;
+            lives = 3;
+            gameActive = true;
+            gamePaused = false;
+            isBraking = false;
+            roadOffset = 0;
+            
+            playerCar = {
+                x: 350,
+                y: 400,
+                width: 50,
+                height: 80,
+                lane: 1,
+                speed: 0,
+                maxSpeed: 5,
+                acceleration: 0.02,
+                deceleration: 0.05,
+                braking: false
+            };
+            
+            scoreElement.textContent = score;
+            livesElement.textContent = lives;
+            distanceElement.textContent = '0';
+            speedElement.textContent = '0';
+            gameOverElement.style.display = 'none';
+            
+            initGame();
+            explosions = [];
+        }
+        
+        // Dibujar carretera en movimiento
+        function drawRoad() {
+            // Carretera principal
+            ctx.fillStyle = '#34495e';
+            ctx.fillRect(200, 0, 400, canvas.height);
+            
+            // Líneas divisorias en movimiento
+            ctx.fillStyle = '#f1c40f';
+            for (let y = -40 + roadOffset; y < canvas.height; y += 40) {
+                ctx.fillRect(395, y, 10, 20);
+            }
+            
+            // Bordes de la carretera
+            ctx.fillStyle = '#95a5a6';
+            ctx.fillRect(200, 0, 10, canvas.height);
+            ctx.fillRect(590, 0, 10, canvas.height);
+        }
+        
+        // Bucle principal del juego
+        function gameLoop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const deltaTime = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+            
+            if (gameActive && !gamePaused) {
+                // Limpiar canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Dibujar carretera
+                drawRoad();
+                
+                // Actualizar elementos del juego
+                updatePlayerCar(deltaTime);
+                updateTrafficLights(deltaTime);
+                updateCrosswalks(deltaTime);
+                updatePedestrians(deltaTime);
+                updateObstacles(deltaTime);
+                updateRandomPedestrians(deltaTime);
+                updateExplosions(deltaTime);
+                checkCollisions();
+                
+                // Dibujar elementos del juego
+                drawCrosswalks();
+                drawTrafficLights();
+                drawPedestrians();
+                drawObstacles();
+                drawPlayerCar();
+                drawExplosions();
+                
+                // Incrementar puntuación basada en la velocidad
+                score += Math.floor(playerCar.speed * 2);
+                scoreElement.textContent = score;
+            }
+            
+            // Solicitar siguiente frame
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Control del teclado
+        document.addEventListener('keydown', (e) => {
+            if (!gameActive || gamePaused) return;
+            
+            if (e.key === 'ArrowLeft' && playerCar.lane > 0) {
+                playerCar.lane--;
+            } else if (e.key === 'ArrowRight' && playerCar.lane < lanes.length - 1) {
+                playerCar.lane++;
+            } else if (e.key === ' ') {
+                // Tecla ESPACIO para frenar
+                e.preventDefault();
+                playerCar.braking = true;
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            if (!gameActive || gamePaused) return;
+            
+            if (e.key === ' ') {
+                // Soltar tecla ESPACIO para dejar de frenar
+                playerCar.braking = false;
+            }
+        });
+        
+        // Botones de control
+        startButton.addEventListener('click', () => {
+            if (!gameActive) {
+                restartGame();
+            }
+        });
+        
+        pauseButton.addEventListener('click', () => {
+            if (gameActive) {
+                gamePaused = !gamePaused;
+                pauseButton.textContent = gamePaused ? 'Reanudar' : 'Pausar';
+            }
+        });
+        
+        restartButton.addEventListener('click', restartGame);
+        
+        // Inicializar juego
+        initGame();
+        gameLoop();
+    </script>
+</body>
+</html>
